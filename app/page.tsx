@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import NavBar from '@/components/navbar';
+import AttentionHero from '@/components/attention_hero';
 import { useCookieConsent } from '@/hooks/useCookieConsent';
 import AlternateEmailIcon from '@mui/icons-material/AlternateEmail';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
@@ -13,6 +14,7 @@ import './styles.css';
 export default function Home() {
   const { hasConsent, giveConsent, withdrawConsent } = useCookieConsent();
   const [mounted, setMounted] = useState(false);
+  const [heroLive, setHeroLive] = useState(false);
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -35,7 +37,10 @@ export default function Home() {
     <main className="home-main">
       <NavBar />
 
-      <div className="home-bg-wrap" aria-hidden="true">
+      <div
+        className={`home-bg-wrap${heroLive ? ' is-hidden' : ''}`}
+        aria-hidden="true"
+      >
         <Image
           src="/images/hero/glitch_background.png"
           alt=""
@@ -45,6 +50,11 @@ export default function Home() {
           className="home-bg-image"
         />
       </div>
+
+      <AttentionHero
+        src="/images/hero/glitch_background.png"
+        onLive={() => setHeroLive(true)}
+      />
 
       <footer className="home-footer">
         <div className="home-footer-card">

@@ -1,0 +1,78 @@
+/* ============================================================
+   ATTENTION HERO — canvases laid over the static landing image
+   ============================================================ */
+
+.attn-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.attn-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Only the HUD canvas takes the pointer, and only once the engine runs:
+   until then the page behaves exactly like the static image. */
+.attn-stage.is-live .attn-hud {
+  pointer-events: auto;
+}
+
+/* Static image fades out once the live portrait has its first frame. */
+.home-bg-wrap {
+  transition: opacity 0.4s ease;
+}
+
+.home-bg-wrap.is-hidden {
+  opacity: 0;
+}
+
+/* Nav link matching the hovered detection box */
+.navbar-pill a.attn-nav-hl {
+  background-color: rgba(240, 232, 216, 0.12);
+  color: var(--on-prussian);
+}
+
+/* ------------------------------------------------------------
+   Readout: a small neutral card, desktop only
+   ------------------------------------------------------------ */
+
+.attn-readout {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  display: none;
+  max-width: 300px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--font-dm-mono), 'DM Mono', monospace;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--foreground-muted);
+  pointer-events: none;
+}
+
+.attn-readout-lines span {
+  display: block;
+  white-space: nowrap;
+}
+
+.attn-readout-lines span:first-child {
+  color: var(--foreground);
+  opacity: 0.85;
+}
+
+/* Desktop only: hidden on tablets, phones and any touch-first screen. */
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+  .attn-stage.is-live .attn-readout {
+    display: block;
+  }
+}
