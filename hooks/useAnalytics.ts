@@ -4,6 +4,9 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { useCookieConsent } from './useCookieConsent';
 
 let visitorId: string | null = null;
+// Set after the first network failure: the API is down (in dev, usually
+// because the local backend is not running), so stop trying until reload.
+let analyticsDown = false;
 
 // Initialiser le visitor_id une seule fois
 if (typeof window !== 'undefined') {
@@ -22,7 +25,7 @@ export function useAnalytics() {
   // Fonction de tracking réutilisable
   const trackEvent = useCallback(
     async (eventType: string, eventName?: string, customPage?: string) => {
-      if (hasConsent !== true) {
+      if (hasConsent !== true || analyticsDown) {
         return;
       }
 
@@ -35,14 +38,6 @@ export function useAnalytics() {
         customPage ||
         pathname +
           (searchParams?.toString() ? `?${searchParams.toString()}` : '');
-
-      console.log('📊 Tracking event:', {
-        eventType,
-        eventName,
-        page: url,
-        visitorId,
-        apiUrl,
-      });
 
       try {
         const response = await fetch(
@@ -59,18 +54,18 @@ export function useAnalytics() {
           },
         );
 
-        if (response.ok) {
-          const data = await response.json();
-          console.log('✅ Tracking success:', data);
-        } else {
-          console.error(
-            '❌ Tracking failed:',
+        if (!response.ok) {
+          console.warn(
+            'Analytics tracking failed:',
             response.status,
             response.statusText,
           );
         }
-      } catch (err) {
-        console.warn('Analytics unavailable; tracking skipped.', err);
+      } catch {
+        analyticsDown = true;
+        console.info(
+          `Analytics API unreachable at ${apiUrl}; tracking disabled until reload.`,
+        );
       }
     },
     [hasConsent, pathname, searchParams],
@@ -78,19 +73,8 @@ export function useAnalytics() {
 
   // Track page views automatiquement
   useEffect(() => {
-    console.log('🔍 Analytics check:', {
-      hasConsent,
-      pathname,
-      searchParams: searchParams?.toString(),
-      visitorId,
-      apiUrl: process.env.NEXT_PUBLIC_API_URL,
-    });
-
     if (hasConsent === true) {
-      console.log('✅ Consent given - Tracking page view');
       trackEvent('page_view');
-    } else {
-      console.log('⏳ Waiting for consent or consent denied');
     }
   }, [hasConsent, pathname, searchParams, trackEvent]);
 
